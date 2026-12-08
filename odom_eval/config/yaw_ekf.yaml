@@ -1,0 +1,26 @@
+yaw_ekf_node:
+  ros__parameters:
+
+    use_sim_time: true
+
+    # Initial state
+    initial_yaw: 0.0
+    initial_yaw_variance: 0.1
+
+    # Encoder motion model
+    encoder_yaw_process_noise: 0.001
+
+    # IMU measurement
+    gyro_noise_variance: 0.001
+    initial_imu_yaw_variance: 0.01
+
+    # Position
+    position_variance: 0.01
+
+    # Timestamp limits
+    max_encoder_dt: 0.2
+
+    # Topics
+    imu_topic: /zed/zed_node/imu/data_raw
+    encoder_odom_topic: /wheel_encoder_odom
+    output_topic: /yaw_ekf/odom
