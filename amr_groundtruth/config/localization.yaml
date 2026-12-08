@@ -1,0 +1,78 @@
+/**:
+  ros__parameters:
+    use_sim_time: false
+
+background_subtraction_node:
+  ros__parameters:
+    input_topic: /livox/lidar
+    output_topic: /gz_lidar/obstacles
+    distance_threshold: 0.10       # m, 5 sigma of the simulated range noise
+
+cylinder_detection_node:
+  ros__parameters:
+    input_topic: /gz_lidar/obstacles
+    world_frame: world
+
+    # Landmarks, from robot_description/src/description/robot.urdf
+    landmark_a_radius: 0.025
+    landmark_a_length: 0.46
+    # MOUNTING POSITIONS, measured from base_link (x forward, y left). TUNE THESE.
+    # A is the tall thin cylinder: front, right. B is the short fat one: back, left.
+    # base_link is the midpoint of the A-B line.
+    landmark_a_x: 0.33
+    landmark_a_y: -0.23
+    landmark_b_radius: 0.059
+    landmark_b_length: 0.21        # B must remain the taller cylinder
+    landmark_b_x: -0.33
+    landmark_b_y: 0.23
+    mount_height: 0.2705           # cylinder bottom above base_link
+    base_height: 0.1              # base_link above the ground (z = 0)
+
+    # LiDAR, from robot_description/models/stationary_lidar/model.sdf
+    range_noise: 0.02              # m, 1 sigma
+    azimuth_resolution: 0.0030795  # rad: horizontal FOV / (samples - 1)
+
+    # Detector: "image" (depth image + contours, fast) or "geometric" (plane + RANSAC)
+    detector: image
+    # Depth image detector (Livox Avia: 70.4 x 77.2 deg FOV, 24000 points/frame at 10 Hz)
+    image_resolution_deg: 0.25     # pixel size; coarser = faster, finer = needs more frames
+    image_depth_margin: 0.12       # m, a cylinder must be this much closer than its flanks
+    image_size_tolerance: 0.4      # relative tolerance on contour width / height
+    image_min_fill: 0.35           # contour area / bounding box area
+    image_close_height_px: 9       # morphological closing (vertical kernel, px)
+    image_open_height_px: 5        # morphological opening (vertical kernel, px)
+    image_base_tolerance: 0.10     # m, both cylinders must start at the same height
+    image_pair_tolerance: 0.15     # m, coarse A-B distance test on the contours
+    image_refine_margin: 0.08      # m, extra reach for the metric circle fit
+    image_plate_tolerance: 0.06    # m, height band of the chassis top under the cylinders
+    image_plate_radius: 0.6        # m, around the middle of the A-B line
+    image_plate_min_points: 25     # points required on the chassis top (0 disables)
+    image_track_reach: 0.12        # m, search radius around a predicted cylinder axis once locked
+    image_track_max_shift: 0.10    # m, a tracked axis may move at most this far from the prediction
+    # Sensor handling and tracking
+    accumulate_frames: 5           # frames merged while searching
+    track_accumulate_frames: 2     # frames merged once locked (fewer = less lag)
+    min_range: 0.5                 # m
+    max_range: 8.0                 # m
+    voxel_size: 0.015              # m
+    track_window: 1.2              # m around the predicted pose once locked
+    kalman_accel_sigma: 1.0        # m/s^2
+    kalman_yaw_accel_sigma: 2.0    # rad/s^2
+    tracking_gate: 16.0            # chi-square, 3 dof
+    coast_time: 0.5                # s of Kalman prediction without a detection
+    max_rejected_measurements: 10
+
+    # Gating
+    floor_margin: 0.015
+    cluster_tolerance: 0.10
+    min_points: 4
+    separation_tolerance: 0.07
+    max_fit_rms: 0.04
+    max_position_std: 0.05
+    max_yaw_std: 0.09              # rad
+
+pose_evaluation_node:
+  ros__parameters:
+    estimate_topic: /gz_lidar/amr_pose
+    ground_truth_topic: /robot/ground_truth
+    error_topic: /gz_lidar/pose_error

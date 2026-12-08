@@ -1,0 +1,61 @@
+evaluation:
+
+  # Number of repetitions for each experiment
+  repetitions: 1
+
+  # Topics
+  cmd_vel_topic: /cmd_vel_out
+  ground_truth_topic: /robot/ground_truth
+
+  # Safety and execution parameters
+  settings:
+    control_frequency: 20.0
+    position_tolerance: 0.03
+    angle_tolerance: 0.03
+    settling_time: 2.0
+    sensor_timeout: 0.5
+    max_execution_time: 60.0
+    baseline_wait_time: 1.0
+
+  # Experiments
+  scenarios:
+
+    # Scenario 1: Straight forward
+    - name: straight_forward
+      type: straight
+      distance: 3.0
+      linear_velocity: 0.15
+
+    # Scenario 2: Straight backward
+    - name: straight_backward
+      type: straight
+      distance: -3.0
+      linear_velocity: 0.15
+
+    # Scenario 3: Counterclockwise
+    - name: counterclockwise_rotation
+      type: rotation
+      angle: 6.283185
+      angular_velocity: 0.3
+
+    # Scenario 4: Clockwise
+    - name: clockwise_rotation
+      type: rotation
+      angle: -6.283185
+      angular_velocity: 0.3
+
+    # Scenario 5: Circular left
+    - name: circular_left
+      type: circular
+      radius: 1.0
+      linear_velocity: 0.15
+      direction: left
+      angle: 6.283185
+
+    # Scenario 6: Circular right
+    - name: circular_right
+      type: circular
+      radius: 1.0
+      linear_velocity: 0.15
+      direction: right
+      angle: 6.283185
